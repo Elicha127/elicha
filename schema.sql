@@ -12,7 +12,7 @@ CREATE INDEX IF NOT EXISTS events_t ON events (t);
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   t  INTEGER NOT NULL,
-  n  TEXT, e TEXT, ty TEXT, b TEXT, m TEXT
+  n  TEXT, e TEXT, ty TEXT, b TEXT, m TEXT, mail TEXT
 );
 
 -- Limites de débit (contact, chat, tentatives de connexion admin).

@@ -80,14 +80,18 @@ const SCHEMA = [
     country TEXT, cc TEXT, city TEXT, lat REAL, lon REAL)`,
   'CREATE INDEX IF NOT EXISTS events_t ON events (t)',
   `CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, n TEXT, e TEXT, ty TEXT, b TEXT, m TEXT)`,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, n TEXT, e TEXT, ty TEXT, b TEXT, m TEXT, mail TEXT)`,
   'CREATE TABLE IF NOT EXISTS rate (k TEXT NOT NULL, t INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS rate_k_t ON rate (k, t)',
 ];
 
 let schemaReady = null;
 export function ensureSchema(db) {
-  schemaReady ||= db.batch(SCHEMA.map(sql => db.prepare(sql))).catch(error => {
+  schemaReady ||= db
+    .batch(SCHEMA.map(sql => db.prepare(sql)))
+    // base créée avant l'ajout de la colonne « mail » : on l'ajoute (l'erreur « existe déjà » est ignorée)
+    .then(() => db.prepare('ALTER TABLE messages ADD COLUMN mail TEXT').run().catch(() => {}))
+    .catch(error => {
     schemaReady = null; // on réessaiera à la prochaine requête
     throw error;
   });

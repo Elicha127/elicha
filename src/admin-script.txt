@@ -45,7 +45,8 @@ function render({ events: E, messages: M }) {
   const cv = E.filter(e => e.type === 'cv_download').length;
 
   root.innerHTML = `
-    <div class="row" style="justify-content:space-between;align-items:center"><h2>Tableau de bord</h2><button class="btn" id="lo">Se déconnecter</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><h2>Tableau de bord</h2><div class="row" style="margin:0"><button class="btn" id="tm">Tester l'envoi d'e-mails</button><button class="btn" id="lo">Se déconnecter</button></div></div>
+    <p id="tr" style="max-width:none"></p>
     <div class="grid">
       <div class="card"><h3>En direct</h3><h1>${live}</h1></div>
       <div class="card"><h3>Visiteurs uniques</h3><h1>${new Set(E.map(e => e.v)).size}</h1></div>
@@ -63,11 +64,18 @@ function render({ events: E, messages: M }) {
       ${box('Téléchargements du CV', `<tr><td>${cv}</td></tr>`)}
     </div>
     <h3>Derniers messages</h3>
-    <div class="grid">${[...M].reverse().map(m => `<div class="card"><b>${esc(m.n)}</b> · ${esc(m.e)}<br>${esc(m.ty)} · ${new Date(m.t).toLocaleString()}<p>${esc(m.m)}</p></div>`).join('') || '<p>Aucun message.</p>'}</div>
+    <div class="grid">${[...M].reverse().map(m => `<div class="card"><b>${esc(m.n)}</b> · ${esc(m.e)}<br>${esc(m.ty)} · ${new Date(m.t).toLocaleString()}<p>${esc(m.m)}</p><small>E-mail : ${esc(m.mail || 'en cours ou non suivi')}</small></div>`).join('') || '<p>Aucun message.</p>'}</div>
     <h3>Derniers visiteurs</h3>
     <div style="overflow-x:auto"><table><tr><th>Date</th><th>Lieu</th><th>Appareil</th><th>Page</th><th>Source</th></tr>
     ${E.slice(-40).reverse().map(e => `<tr><td>${new Date(e.t).toLocaleString()}</td><td>${esc(e.city)} ${esc(e.country)}</td><td>${esc(e.dev)}</td><td>${esc(e.path)} ${esc(e.type)}</td><td>${esc(e.ref)}</td></tr>`).join('')}</table></div>`;
 
+  document.getElementById('tm').onclick = async () => {
+    const out = document.getElementById('tr');
+    out.textContent = 'Envoi du test…';
+    const res = await fetch(`${base}/api/test-mail`, { method: 'POST' });
+    const r = await res.json().catch(() => ({}));
+    out.textContent = r.ok ? `E-mail de test envoyé à ${r.to}. Vérifiez la boîte de réception (et les courriers indésirables).` : `Échec : ${r.detail || r.error || 'erreur inconnue'}`;
+  };
   document.getElementById('lo').onclick = async () => {
     await fetch(`${base}/api/logout`, { method: 'POST' });
     loginForm();

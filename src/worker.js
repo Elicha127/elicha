@@ -149,17 +149,22 @@ async function handleChat(request, env, ctx) {
 
 // ── Contact (Resend) ─────────────────────────────────────────
 
+/** Envoie un e-mail via Resend et dit si ça a marché (jamais d'exception : le résultat est enregistré). */
 async function sendEmail(env, to, subject, text) {
-  if (!env.RESEND_API_KEY) return;
+  if (!env.RESEND_API_KEY) return { ok: false, detail: 'clé RESEND_API_KEY absente' };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: env.CONTACT_FROM || 'onboarding@resend.dev', to, subject, text }),
     });
-    if (!res.ok) console.error('Resend:', res.status, await res.text());
+    if (res.ok) return { ok: true, detail: 'envoyé' };
+    const body = (await res.text()).slice(0, 220);
+    console.error('Resend:', res.status, body);
+    return { ok: false, detail: `${res.status} ${body}` };
   } catch (error) {
     console.error('Resend:', error);
+    return { ok: false, detail: String(error).slice(0, 200) };
   }
 }
 
@@ -181,16 +186,22 @@ async function handleContact(request, env, ctx) {
   };
   if (!msg.n || !/^\S+@\S+\.\S+$/.test(msg.e) || msg.m.length < 5) return json({ error: 'Champs invalides.' }, 400);
 
-  await env.DB.prepare('INSERT INTO messages (t, n, e, ty, b, m) VALUES (?, ?, ?, ?, ?, ?)')
+  const saved = await env.DB.prepare('INSERT INTO messages (t, n, e, ty, b, m) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(Date.now(), msg.n, msg.e, msg.ty, msg.b, msg.m).run();
+  const messageId = saved.meta?.last_row_id;
 
   track(ctx, request, env, 'contact_sent');
 
+  // Les e-mails partent en arrière-plan ; leur résultat est noté sur le message (visible dans l'espace privé).
   ctx.waitUntil(
-    Promise.all([
-      sendEmail(env, env.CONTACT_TO || 'elichaagbodoh@outlook.fr', `[elicha.dev] ${msg.ty} — ${msg.n}`, `${msg.m}\n\n${msg.n} <${msg.e}> · budget : ${msg.b || '—'}`),
-      sendEmail(env, msg.e, 'Message bien reçu — Elicha', 'Merci pour votre message, je vous réponds très vite.\n\nElicha'),
-    ])
+    (async () => {
+      const [notify, ack] = await Promise.all([
+        sendEmail(env, env.CONTACT_TO || 'elichaagbodoh@outlook.fr', `[elicha.dev] ${msg.ty} — ${msg.n}`, `${msg.m}\n\n${msg.n} <${msg.e}> · budget : ${msg.b || '—'}`),
+        sendEmail(env, msg.e, 'Message bien reçu — Elicha', 'Merci pour votre message, je vous réponds très vite.\n\nElicha'),
+      ]);
+      const status = `Pour moi : ${notify.ok ? 'OK' : 'ÉCHEC (' + notify.detail + ')'} · Accusé visiteur : ${ack.ok ? 'OK' : 'ÉCHEC (' + ack.detail + ')'}`;
+      if (messageId) await env.DB.prepare('UPDATE messages SET mail = ? WHERE id = ?').bind(status.slice(0, 500), messageId).run();
+    })().catch(error => console.error('Suivi e-mail:', error))
   );
   return json({ ok: true });
 }
@@ -245,6 +256,14 @@ async function handleAdmin(request, env, url) {
 
   if (request.method === 'POST' && route === '/api/logout') {
     return json({ ok: true }, 200, { ...secure, 'Set-Cookie': `${cookieName}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0` });
+  }
+
+  // Test d'envoi d'e-mail : une session valide est requise
+  if (request.method === 'POST' && route === '/api/test-mail') {
+    if (!(await isAuthed())) return json({ error: 'unauthorized' }, 401, secure);
+    const to = env.CONTACT_TO || 'elichaagbodoh@outlook.fr';
+    const result = await sendEmail(env, to, '[elicha.dev] Test d\'envoi', 'Si vous lisez ce message, l\'envoi d\'e-mails fonctionne.');
+    return json({ ...result, to }, 200, secure);
   }
 
   // Données : uniquement avec une session valide
