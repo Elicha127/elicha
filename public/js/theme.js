@@ -1,10 +1,10 @@
 import { storage } from './storage.js';
 
-const THEME_KEY = 'th-v3';
+const THEME_KEY = 'th-v4';
 
 // Thème utilisé quand le visiteur n'a jamais cliqué sur le bouton de thème.
 // Pour revenir au réglage automatique (suivre les préférences du système), remplacez 'dark' par null.
-const DEFAULT_THEME = 'dark';
+const DEFAULT_THEME = 'light';
 
 function systemTheme() {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

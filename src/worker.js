@@ -13,7 +13,7 @@ import adminHtml from './admin.html';
 import adminJs from './admin-script.txt';
 import knowledgeFr from './knowledge-fr.md';
 import knowledgeEn from './knowledge-en.md';
-import { json, visitorId, safeEqual, signSession, verifySession, readCookie, isRateLimited, countRecent, clearKey } from './lib.js';
+import { json, visitorId, safeEqual, signSession, verifySession, readCookie, isRateLimited, countRecent, clearKey, ensureSchema } from './lib.js';
 
 const SESSION_TTL = 8 * 3_600_000; // 8 heures
 const LOGIN_MAX_FAILS = 5;
@@ -268,6 +268,8 @@ export default {
     const { pathname } = url;
 
     try {
+      if (pathname.startsWith('/_/') || pathname.startsWith('/api/') || pathname === '/cv') await ensureSchema(env.DB);
+
       if (pathname.startsWith('/_/')) return await handleAdmin(request, env, url);
 
       if (request.method === 'POST') {

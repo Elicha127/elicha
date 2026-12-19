@@ -1,4 +1,4 @@
-import { openLightbox, initSectionSpy } from './layout.js';
+import { openLightbox, initSectionSpy, navLinks } from './layout.js';
 import { initCoverflow } from './coverflow.js';
 import { initSkillSphere } from './skillsphere.js';
 import { initTilt, initDepthTimeline } from './tilt.js';
@@ -402,16 +402,23 @@ export async function renderCurrentPage() {
     .map(([label, url]) => `<a class="ib" href="${url}" target="_blank" rel="noopener" aria-label="${label}" title="${label}">${socialIcon(label)}</a>`)
     .join('');
 
+  const footerLinks = navLinks(lang).map(([href, label]) => `<a href="${href}">${label}</a>`).join('');
   const footer = `
     <footer class="site-footer">
-      <div class="footer-main">
-        <span class="footer-name">${site.name}<b>.</b></span>
-        <span class="footer-role">${site.role}</span>
-        <div class="footer-socials">${footerSocials}</div>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="footer-name">${site.name}<b>.</b></span>
+          <p>${site.role}</p>
+          <p>Lomé, Togo</p>
+        </div>
+        <nav class="footer-nav" aria-label="Navigation">${footerLinks}<a href="#home">↑ ${lang === 'fr' ? 'Haut de page' : 'Back to top'}</a></nav>
+        <div class="footer-contact">
+          <a class="footer-mail" href="mailto:elichaagbodoh@outlook.fr">elichaagbodoh@outlook.fr</a>
+          <div class="footer-socials">${footerSocials}</div>
+        </div>
       </div>
       <div class="footer-bottom">
         <span>${site.copyright}</span>
-        <a class="to-top" href="#home" aria-label="Top">↑ Top</a>
       </div>
     </footer>`;
 

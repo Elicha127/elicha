@@ -240,7 +240,7 @@ main { position: relative; z-index: 1; }
 .chip3d.c4 { right: -6%; bottom: 8%; transform: translateZ(110px); }
 
 /* étiquette « Lomé » accrochée au point sur la sphère (pastille au-dessus, tige vers le point) */
-.lome-tag { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; display: flex; flex-direction: column; align-items: center; width: 5rem; margin: -3.5rem 0 0 -2.5rem; font-weight: 650; font-size: .92rem; color: var(--ink); will-change: transform, opacity; }
+.lome-tag { position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; display: flex; flex-direction: column; align-items: center; width: 5rem; margin: -3.5rem 0 0 -2.5rem; font-weight: 650; font-size: .92rem; color: var(--ink); will-change: transform, opacity; }
 .lome-tag::after { content: ''; width: 1px; height: 24px; background: var(--a); }
 :root[data-theme='light'] .lome-tag::after { background: #1f3fff; }
 .lome-tag span { padding: .25em .85em; border-radius: 999px; background: var(--panel-hi); border: 1px solid var(--line); backdrop-filter: blur(10px); }
@@ -354,17 +354,36 @@ main { position: relative; z-index: 1; }
 .contact form { padding: clamp(1.2rem, 2.4vw, 2rem); }
 .social { padding: .6em 1.1em; }
 
-/* ── Pied de page ──────────────────────────────────────────── */
-.site-footer { position: relative; padding: 3.5rem var(--gut) 2rem; border-top: 1px solid var(--line); background: linear-gradient(transparent, color-mix(in srgb, var(--panel) 90%, transparent)); }
-.footer-main, .footer-bottom { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-.footer-name { font: 800 clamp(2.4rem, 7vw, 5rem)/1 var(--display); font-stretch: 78%; letter-spacing: -.03em; }
-.footer-name b { color: var(--a); }
-:root[data-theme='light'] .footer-name b { color: #1f3fff; }
-.footer-role { color: var(--mut); }
-.footer-socials { display: flex; gap: .4rem; }
-.footer-bottom { margin-top: 2rem; font-size: .88rem; color: var(--mut); }
-.to-top { color: var(--mut); text-decoration: none; }
-.to-top:hover { color: var(--ink); }
+/* ── Pied de page : un bloc bleu plein, nettement séparé du reste ── */
+.site-footer {
+  --f-ink: #f4f6ff; --f-mut: #b9c5f5; --f-line: rgba(255, 255, 255, .18);
+  position: relative; margin-top: clamp(3rem, 8vh, 6rem); color: var(--f-ink);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, rgba(255, 255, 255, 0) 2px 64px),
+    linear-gradient(180deg, #1432d6 0%, #0a1a8f 55%, #071266 100%);
+  border-top: 4px solid var(--a);
+  box-shadow: 0 -30px 60px -30px var(--shadow);
+}
+:root[data-theme='light'] .site-footer { border-top-color: #1f3fff; }
+.footer-grid, .footer-bottom { max-width: 1180px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 2.5rem; padding-top: 3.5rem; padding-bottom: 3rem; }
+.footer-name { display: block; font: 800 clamp(2.6rem, 6vw, 4.2rem)/1 var(--display); font-stretch: 78%; letter-spacing: -.03em; margin-bottom: .8rem; }
+.footer-name b { color: #ffb22e; }
+.site-footer p { color: var(--f-mut); margin: 0 0 .3rem; }
+.footer-nav { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1.5rem; align-content: start; }
+.footer-nav a, .footer-mail { color: var(--f-ink); text-decoration: none; font-weight: 550; }
+.footer-nav a:hover, .footer-mail:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer-socials { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.site-footer .ib { color: var(--f-ink); border-color: var(--f-line); }
+.site-footer .ib:hover { background: rgba(255, 255, 255, .14); }
+.footer-bottom {
+  max-width: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem;
+  padding: 1.2rem max(var(--gut), calc(50% - 590px)); font-size: .9rem; color: var(--f-mut);
+  border-top: 1px solid var(--f-line); background: rgba(3, 8, 60, .45);
+}
+.to-top { color: var(--f-ink); text-decoration: none; font-weight: 600; }
+.to-top:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr; gap: 1.8rem; padding-top: 2.5rem; } .footer-bottom { padding-right: 5.5rem; } }
 
 /* ── ELI, palette, visionneuse, confidentialité ────────────── */
 #eli {

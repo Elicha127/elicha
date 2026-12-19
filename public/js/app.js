@@ -2,7 +2,6 @@ import { renderSharedLayout, renderPrivacyNotice, navLinks, SECTION_IDS } from '
 import { restoreTheme, toggleTheme } from './theme.js';
 import { getLang, toggleLang } from './lang.js';
 import { STRINGS, PAGE_TITLES } from './i18n.js';
-import { initCursor } from './cursor.js';
 import { animateEliFace } from './eli-face.js';
 import { initChat } from './chat.js';
 import { initPalette } from './palette.js';
@@ -24,7 +23,6 @@ track('pageview');
 
 document.querySelector('#th').onclick = toggleTheme;
 document.querySelector('#lg').onclick = toggleLang;
-initCursor();
 animateEliFace();
 initChat();
 

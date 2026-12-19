@@ -69,3 +69,27 @@ export async function countRecent(db, key, windowMs) {
 }
 
 export const clearKey = (db, key) => db.prepare('DELETE FROM rate WHERE k = ?').bind(key).run();
+
+// ── Schéma de la base ────────────────────────────────────────
+// Les tables sont créées automatiquement au premier appel (CREATE ... IF NOT EXISTS ne touche pas aux données).
+// schema.sql contient la même chose, pour qui préfère l'exécuter à la main.
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, v TEXT NOT NULL, type TEXT NOT NULL,
+    path TEXT, ref TEXT, lang TEXT, w INTEGER, meta TEXT, dev TEXT,
+    country TEXT, cc TEXT, city TEXT, lat REAL, lon REAL)`,
+  'CREATE INDEX IF NOT EXISTS events_t ON events (t)',
+  `CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, n TEXT, e TEXT, ty TEXT, b TEXT, m TEXT)`,
+  'CREATE TABLE IF NOT EXISTS rate (k TEXT NOT NULL, t INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS rate_k_t ON rate (k, t)',
+];
+
+let schemaReady = null;
+export function ensureSchema(db) {
+  schemaReady ||= db.batch(SCHEMA.map(sql => db.prepare(sql))).catch(error => {
+    schemaReady = null; // on réessaiera à la prochaine requête
+    throw error;
+  });
+  return schemaReady;
+}

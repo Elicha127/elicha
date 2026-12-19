@@ -57,8 +57,6 @@ function sharedMarkup(lang) {
   </div>
 
   <div class="ov z" id="zm"><img alt=""></div>
-  <div class="cur"></div>
-  <div class="halo"></div>
 `;
 }
 
