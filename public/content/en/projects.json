@@ -1,0 +1,90 @@
+[
+ {
+  "title": "Werewolf (Loup-Garou)",
+  "cat": "Games",
+  "stack": "Web · multiplayer · real-time",
+  "live": false,
+  "url": "",
+  "status": "Delivered",
+  "image": "img/projects/loup-garou.svg",
+  "text": "Digital take on the Werewolf party game, built for evenings and camps: each player gets a secret role on their phone, the game runs the night and day phases, and the village votes to eliminate suspects.",
+  "video": "video/loup-garou.mp4",
+  "poster": "video/loup-garou-poster.jpg"
+ },
+ {
+  "title": "Biblical Undercover",
+  "cat": "Games",
+  "stack": "Web · multiplayer · real-time",
+  "live": false,
+  "url": "",
+  "status": "Delivered",
+  "image": "img/projects/undercover-biblique.svg",
+  "text": "Bible-themed version of the Undercover word game: everyone secretly receives a word from Scripture (a person, place or object), except the undercover player who gets a close one. Through clues and votes, the group must unmask the impostor. Made for youth groups and church evenings."
+ },
+ {
+  "title": "Bible Quiz Competition (SDA)",
+  "cat": "Backend",
+  "stack": "Node.js · Express · Socket.io · React · Tailwind · SQLite/PostgreSQL",
+  "live": true,
+  "url": "",
+  "status": "Delivered / in use",
+  "image": "img/projects/concours.jpg",
+  "text": "Real-time app for the final round of a Seventh-day Adventist Church Bible quiz competition: 5 dedicated interfaces (Admin/Pastor, Game Master, Jury, Candidate tablets, Public screen). Dual deployment: offline-capable Local mode with SQLite for in-church use, and Cloud mode on Render with PostgreSQL. Distinctive, polished design with light/dark mode."
+ },
+ {
+  "title": "HRConnect — Coree Hyundai Togo",
+  "cat": "Mobile",
+  "stack": "Flask · JWT · ReportLab · React · React Native/Expo · SQLite/PostgreSQL",
+  "live": false,
+  "url": "",
+  "status": "Delivered (private client)",
+  "image": "img/projects/hrconnect.jpg",
+  "text": "Full HR platform built for Coree Hyundai Togo to digitize paper-based HR processes: 20+ REST endpoints, JWT auth with silent refresh, PDF payslip generation, push notifications. Web (React) and mobile (React Native/Expo) apps with role-based access (HR, Manager, Employee). Role: full-stack developer, from design to deployment."
+ },
+ {
+  "title": "Kondzimo — Orient Santé",
+  "cat": "Data",
+  "stack": "FastAPI · PostgreSQL/PostGIS · Docker · Alembic · OTP (Africa's Talking)",
+  "live": true,
+  "url": "",
+  "status": "Online",
+  "image": "img/projects/kondzimo.jpg",
+  "text": "Directory of health facilities in Togo, built at a Tech×Health hackathon. FastAPI backend with PostGIS geolocation, OTP-based authentication, deployed in Docker containers with PostgreSQL."
+ },
+ {
+  "title": "Zero-trust Infrastructure",
+  "cat": "Infra & DevOps",
+  "stack": "pfSense · Ansible · Docker · Grafana",
+  "live": false,
+  "status": "Private (Germe-tech client)",
+  "image": "img/projects/zerotrust.jpg",
+  "text": "Segmented network with Prometheus, Grafana and Loki monitoring."
+ },
+ {
+  "title": "AWX Platform for Ansible",
+  "cat": "Infra & DevOps",
+  "stack": "AWX · Ansible · Kubernetes · Docker",
+  "live": false,
+  "status": "Private (Germe-tech client)",
+  "image": "img/projects/awx.jpg",
+  "text": "Set up AWX to run the Ansible automation for the zero-trust project, hosted on Kubernetes: centralized playbooks, scheduling, execution traceability, and team-based access control."
+ },
+ {
+  "title": "Active Directory & Security Audit",
+  "cat": "Infra & DevOps",
+  "stack": "Windows Server · security",
+  "live": false,
+  "status": "Private",
+  "image": "img/projects/ad.jpg",
+  "text": "Set up a directory service and audited the associated risks."
+ },
+ {
+  "title": "Smart Tontine",
+  "cat": "Backend",
+  "stack": "Backend · mobile",
+  "live": false,
+  "status": "In development",
+  "image": "img/projects/tontine.jpg",
+  "text": "Digital tontine (savings circle) app, not yet deployed."
+ }
+]

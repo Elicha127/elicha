@@ -1,0 +1,71 @@
+// Petits utilitaires partagés : réponses JSON, hachage, signature de session, limites de débit.
+
+const enc = new TextEncoder();
+
+export const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
+  });
+
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+
+export async function sha256(text) {
+  return hex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+}
+
+/** IP → identifiant de visiteur : l'adresse n'est jamais stockée en clair. */
+export async function visitorId(ip, salt) {
+  return (await sha256((salt || 'change-me') + ip)).slice(0, 16);
+}
+
+/** Comparaison à temps constant (on compare les empreintes, donc toujours la même longueur). */
+export async function safeEqual(a, b) {
+  const [ha, hb] = await Promise.all([sha256(String(a)), sha256(String(b))]);
+  let diff = 0;
+  for (let i = 0; i < ha.length; i++) diff |= ha.charCodeAt(i) ^ hb.charCodeAt(i);
+  return diff === 0;
+}
+
+async function hmac(secret, message) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, enc.encode(message)));
+}
+
+/** Jeton de session signé : "expiration.signature". Rien n'est stocké côté serveur. */
+export async function signSession(secret, ttlMs) {
+  const exp = String(Date.now() + ttlMs);
+  return `${exp}.${await hmac(secret, exp)}`;
+}
+
+export async function verifySession(secret, token) {
+  if (!secret || !token) return false;
+  const [exp, sig] = token.split('.');
+  if (!exp || !sig || Number(exp) < Date.now()) return false;
+  return safeEqual(sig, await hmac(secret, exp));
+}
+
+export function readCookie(request, name) {
+  const match = (request.headers.get('Cookie') || '').match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+// ── Limites de débit (stockées dans D1, donc partagées entre toutes les instances) ──
+
+/** Enregistre un appel et renvoie true si la clé dépasse `max` appels sur `windowMs`. */
+export async function isRateLimited(db, key, max, windowMs) {
+  const now = Date.now();
+  const [, count] = await db.batch([
+    db.prepare('INSERT INTO rate (k, t) VALUES (?, ?)').bind(key, now),
+    db.prepare('SELECT COUNT(*) AS c FROM rate WHERE k = ? AND t > ?').bind(key, now - windowMs),
+  ]);
+  if (Math.random() < 0.02) await db.prepare('DELETE FROM rate WHERE t < ?').bind(now - 86_400_000).run();
+  return count.results[0].c > max;
+}
+
+export async function countRecent(db, key, windowMs) {
+  const row = await db.prepare('SELECT COUNT(*) AS c FROM rate WHERE k = ? AND t > ?').bind(key, Date.now() - windowMs).first();
+  return row?.c || 0;
+}
+
+export const clearKey = (db, key) => db.prepare('DELETE FROM rate WHERE k = ?').bind(key).run();

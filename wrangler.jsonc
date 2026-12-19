@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elicha",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+
+  // Le site statique (public/) est servi directement par Cloudflare, gratuitement.
+  // Le Worker ne s'exécute que pour l'API, le CV (comptage des téléchargements) et l'espace privé.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/cv", "/_/*"]
+  },
+
+  // Base de données persistante (D1 / SQLite) : ne se réinitialise jamais.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "elicha-dev", "database_id": "COLLER-ICI-LID-DE-LA-BASE-D1" }
+  ],
+
+  "vars": {
+    "GROQ_MODEL": "openai/gpt-oss-120b",
+    "CONTACT_TO": "elichaagbodoh@outlook.fr",
+    "CONTACT_FROM": "onboarding@resend.dev",
+    "CHAT_DAILY_MAX": "500"
+  },
+
+  // Permet d'importer les fichiers .html / .js / .md de src/ comme du texte.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.md", "**/*.txt"], "fallthrough": false }]
+}

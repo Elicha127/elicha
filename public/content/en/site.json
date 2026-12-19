@@ -1,0 +1,208 @@
+{
+ "name": "Elicha",
+ "role": "Backend Developer & Infrastructure Engineer",
+ "roles": [
+  "Backend Developer & Infrastructure Engineer.",
+  "Web & Mobile Developer.",
+  "Cybersecurity Enthusiast.",
+  "Sysadmin & Network Engineer.",
+  "CCNA Certified.",
+  "Cloud-Native Architect.",
+  "Communication & Public Speaking.",
+  "Trainer & Coach.",
+  "Alcohol & Smoking Cessation Support."
+ ],
+ "copyright": "© 2026 Elicha Agbodoh. All rights reserved.",
+ "photo": "img/profile.jpg",
+ "welcome": "Welcome! I'm Elicha, a backend developer based in Lomé. I build solid APIs, then I deploy, monitor and secure them. Let's talk about your project.",
+ "parcours": [
+  [
+   "Baccalauréat",
+   "Starting point, science track."
+  ],
+  [
+   "IAI-Togo",
+   "Computer science: networks, systems, development."
+  ],
+  [
+   "Work Psychology (FSHS)",
+   "A human perspective on organizations."
+  ],
+  [
+   "SDA - Digitalization Officer (since Jul. 2026)",
+   "Part-time. Bible quiz competition app (Node.js, Express, Socket.io, React)."
+  ],
+  [
+   "West Digital (Aug. – Nov. 2026)",
+   "IT Support & Business Analyst (Power BI), on assignment at Canal+ Telecom. Internship ended on 9 November."
+  ],
+  [
+   "DevOps track",
+   "Kubernetes, CI/CD, Terraform - actively learning."
+  ]
+ ],
+ "skillCategories": [
+  [
+   "Backend & APIs",
+   [
+    [
+     "Python",
+     "Mastered"
+    ],
+    [
+     "Flask",
+     "Practiced"
+    ],
+    [
+     "Django",
+     "Practiced"
+    ],
+    [
+     "NestJS",
+     "Practiced"
+    ],
+    [
+     "Node.js / Express",
+     "Practiced"
+    ],
+    [
+     "Spring Boot",
+     "Learning"
+    ]
+   ]
+  ],
+  [
+   "Network & Security",
+   [
+    [
+     "pfSense",
+     "Mastered"
+    ],
+    [
+     "Networking (Cisco)",
+     "Mastered"
+    ],
+    [
+     "Active Directory",
+     "Practiced"
+    ],
+    [
+     "Zero-trust design",
+     "Practiced"
+    ]
+   ]
+  ],
+  [
+   "Infra & DevOps",
+   [
+    [
+     "Linux",
+     "Mastered"
+    ],
+    [
+     "Docker",
+     "Mastered"
+    ],
+    [
+     "Ansible / AWX",
+     "Mastered"
+    ],
+    [
+     "Prometheus / Grafana / Loki",
+     "Mastered"
+    ],
+    [
+     "Kubernetes",
+     "Learning"
+    ],
+    [
+     "CI/CD",
+     "Learning"
+    ],
+    [
+     "Terraform",
+     "Learning"
+    ]
+   ]
+  ],
+  [
+   "Data",
+   [
+    [
+     "SQL / PostgreSQL",
+     "Mastered"
+    ],
+    [
+     "PostGIS",
+     "Practiced"
+    ],
+    [
+     "Bash scripting",
+     "Mastered"
+    ]
+   ]
+  ]
+ ],
+ "services": [
+  [
+   "Web & mobile applications",
+   "Robust, functional applications, from API to interface (React, React Native, Flask, NestJS, Django)."
+  ],
+  [
+   "Infrastructure & DevOps",
+   "Containers, CI/CD, monitoring (Prometheus/Grafana/Loki), network security."
+  ],
+  [
+   "Automation (Ansible/AWX)",
+   "Centralized playbooks, orchestration on Kubernetes, reproducible deployments."
+  ],
+  [
+   "Monitoring & SOC",
+   "Setting up monitoring and detection solutions for your systems."
+  ],
+  [
+   "Networking & Wi-Fi",
+   "Wi-Fi zone installation and secure network infrastructure (pfSense)."
+  ],
+  [
+   "Digitization & data",
+   "Turning your business processes into applications, with useful dashboards."
+  ],
+  [
+   "Coaching",
+   "Guidance and coaching, including short programs such as a 5-day plan to quit smoking or drinking, in partnership with a psychologist."
+  ]
+ ],
+ "principles": [
+  [
+   "Clean code",
+   "Readable, consistent, maintainable code - not just code that works."
+  ],
+  [
+   "Prompt engineering",
+   "I design precise, reliable prompts to get the most out of AI models (like ELI, this site's assistant)."
+  ],
+  [
+   "Security by design",
+   "Every application is built with security in mind from the start, not bolted on afterwards."
+  ]
+ ],
+ "socials": [
+  [
+   "LinkedIn",
+   "https://www.linkedin.com/in/elicha-agbodoh-282078277/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BSMg3Dp7RTluUAEp0itkRzA%3D%3D"
+  ],
+  [
+   "WhatsApp",
+   "https://wa.me/22897353520"
+  ],
+  [
+   "TikTok",
+   "https://tiktok.com/@elicha274?_r=1&_t=ZS-9A5QTL4nHxl"
+  ],
+  [
+   "GitHub",
+   "https://github.com/Elicha127"
+  ]
+ ]
+}

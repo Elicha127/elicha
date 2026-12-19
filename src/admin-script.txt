@@ -1,0 +1,77 @@
+// Interface d'administration (servie uniquement après connexion, sous le chemin secret).
+const base = location.pathname.replace(/\/$/, '');
+const root = document.getElementById('o');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function loginForm(message = '') {
+  root.innerHTML = `
+    <form id="lf" class="f" style="max-width:360px;margin:12vh auto">
+      <h2>Espace privé</h2>
+      <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password" required autofocus>
+      <button class="btn p">Se connecter</button>
+      <span id="er">${esc(message)}</span>
+    </form>`;
+  document.getElementById('lf').onsubmit = async e => {
+    e.preventDefault();
+    const res = await fetch(`${base}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: document.getElementById('pw').value }),
+    });
+    if (res.ok) return load();
+    loginForm(res.status === 429 ? 'Trop de tentatives. Réessayez dans 15 minutes.' : 'Accès refusé.');
+  };
+}
+
+async function load() {
+  const res = await fetch(`${base}/api/data`);
+  if (!res.ok) return loginForm();
+  render(await res.json());
+}
+
+const count = (rows, key, fn = x => x) => {
+  const acc = {};
+  rows.forEach(r => { const v = fn(r[key]); if (v) acc[v] = (acc[v] || 0) + 1; });
+  return Object.entries(acc).sort((a, b) => b[1] - a[1]).slice(0, 6);
+};
+const hostOf = u => { try { return new URL(u).hostname; } catch { return ''; } };
+const rows = list => list.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('') || '<tr><td>—</td></tr>';
+const box = (title, body) => `<div class="card"><h3>${title}</h3><table>${body}</table></div>`;
+
+function render({ events: E, messages: M }) {
+  const live = new Set(E.filter(e => Date.now() - e.t < 3e5).map(e => e.v)).size;
+  const pageviews = E.filter(e => e.type === 'pageview').length;
+  const cv = E.filter(e => e.type === 'cv_download').length;
+
+  root.innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:center"><h2>Tableau de bord</h2><button class="btn" id="lo">Se déconnecter</button></div>
+    <div class="grid">
+      <div class="card"><h3>En direct</h3><h1>${live}</h1></div>
+      <div class="card"><h3>Visiteurs uniques</h3><h1>${new Set(E.map(e => e.v)).size}</h1></div>
+      <div class="card"><h3>Vues</h3><h1>${pageviews}</h1></div>
+      <div class="card"><h3>Messages</h3><h1>${M.length}</h1></div>
+    </div><br>
+    <div class="grid">
+      ${box('Pays', rows(count(E, 'country')))}
+      ${box('Villes', rows(count(E, 'city')))}
+      ${box('Sources', rows(count(E, 'ref', hostOf)))}
+      ${box('Appareils', rows(count(E, 'dev')))}
+      ${box('Langues', rows(count(E, 'lang')))}
+      ${box('Projets ouverts', rows(count(E.filter(e => e.type === 'project_open'), 'meta')))}
+      ${box('Questions posées à ELI', E.filter(e => e.type === 'chat_question').slice(-8).map(e => `<tr><td>${esc(e.meta)}</td></tr>`).join('') || '<tr><td>—</td></tr>')}
+      ${box('Téléchargements du CV', `<tr><td>${cv}</td></tr>`)}
+    </div>
+    <h3>Derniers messages</h3>
+    <div class="grid">${[...M].reverse().map(m => `<div class="card"><b>${esc(m.n)}</b> · ${esc(m.e)}<br>${esc(m.ty)} · ${new Date(m.t).toLocaleString()}<p>${esc(m.m)}</p></div>`).join('') || '<p>Aucun message.</p>'}</div>
+    <h3>Derniers visiteurs</h3>
+    <div style="overflow-x:auto"><table><tr><th>Date</th><th>Lieu</th><th>Appareil</th><th>Page</th><th>Source</th></tr>
+    ${E.slice(-40).reverse().map(e => `<tr><td>${new Date(e.t).toLocaleString()}</td><td>${esc(e.city)} ${esc(e.country)}</td><td>${esc(e.dev)}</td><td>${esc(e.path)} ${esc(e.type)}</td><td>${esc(e.ref)}</td></tr>`).join('')}</table></div>`;
+
+  document.getElementById('lo').onclick = async () => {
+    await fetch(`${base}/api/logout`, { method: 'POST' });
+    loginForm();
+  };
+}
+
+load();

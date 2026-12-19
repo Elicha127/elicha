@@ -1,0 +1,208 @@
+{
+ "name": "Elicha",
+ "role": "Développeur backend & ingénieur infrastructure",
+ "roles": [
+  "Développeur backend & ingénieur infrastructure.",
+  "Développeur web & mobile.",
+  "Passionné par la cybersécurité.",
+  "Administrateur systèmes & réseaux.",
+  "Certifié CCNA.",
+  "Architecte Cloud-Native.",
+  "Communication & prise de parole",
+  "Formateur & coach.",
+  "Accompagnement au sevrage alcoolique et tabagique."
+ ],
+ "copyright": "© 2026 Elicha Agbodoh. Tous droits réservés.",
+ "photo": "img/profile.jpg",
+ "welcome": "Bienvenue ! Je suis Elicha, développeur backend à Lomé. Je construis des API solides, puis je les déploie, les supervise et les sécurise. Parlons de votre projet.",
+ "parcours": [
+  [
+   "Baccalauréat",
+   "Point de départ scientifique."
+  ],
+  [
+   "IAI-Togo",
+   "Informatique : réseaux, systèmes, développement."
+  ],
+  [
+   "Psychologie du Travail (FSHS)",
+   "Une lecture humaine des organisations."
+  ],
+  [
+   "SDA - attaché de digitalisation (depuis juil. 2026)",
+   "Temps partiel. Application du concours biblique (Node.js, Express, Socket.io, React)."
+  ],
+  [
+   "West Digital (août – nov. 2026)",
+   "Support IT & Business Analyst (Power BI), en prestation chez Canal+ Telecom. Stage terminé le 9 novembre."
+  ],
+  [
+   "Cap DevOps",
+   "Kubernetes, CI/CD, Terraform en apprentissage actif."
+  ]
+ ],
+ "skillCategories": [
+  [
+   "Backend & API",
+   [
+    [
+     "Python",
+     "Maîtrisé"
+    ],
+    [
+     "Flask",
+     "Pratiqué"
+    ],
+    [
+     "Django",
+     "Pratiqué"
+    ],
+    [
+     "NestJS",
+     "Pratiqué"
+    ],
+    [
+     "Node.js / Express",
+     "Pratiqué"
+    ],
+    [
+     "Spring Boot",
+     "En apprentissage"
+    ]
+   ]
+  ],
+  [
+   "Réseau & Sécurité",
+   [
+    [
+     "pfSense",
+     "Maîtrisé"
+    ],
+    [
+     "Réseaux (Cisco)",
+     "Maîtrisé"
+    ],
+    [
+     "Active Directory",
+     "Pratiqué"
+    ],
+    [
+     "Conception zero-trust",
+     "Pratiqué"
+    ]
+   ]
+  ],
+  [
+   "Infra & DevOps",
+   [
+    [
+     "Linux",
+     "Maîtrisé"
+    ],
+    [
+     "Docker",
+     "Maîtrisé"
+    ],
+    [
+     "Ansible / AWX",
+     "Maîtrisé"
+    ],
+    [
+     "Prometheus / Grafana / Loki",
+     "Maîtrisé"
+    ],
+    [
+     "Kubernetes",
+     "En apprentissage"
+    ],
+    [
+     "CI/CD",
+     "En apprentissage"
+    ],
+    [
+     "Terraform",
+     "En apprentissage"
+    ]
+   ]
+  ],
+  [
+   "Data",
+   [
+    [
+     "SQL / PostgreSQL",
+     "Maîtrisé"
+    ],
+    [
+     "PostGIS",
+     "Pratiqué"
+    ],
+    [
+     "Scripting Bash",
+     "Maîtrisé"
+    ]
+   ]
+  ]
+ ],
+ "services": [
+  [
+   "Applications web & mobile",
+   "Applications robustes et fonctionnelles, de l'API à l'interface (React, React Native, Flask, NestJS, Django)."
+  ],
+  [
+   "Infrastructure & DevOps",
+   "Conteneurs, CI/CD, supervision (Prometheus/Grafana/Loki), sécurité réseau."
+  ],
+  [
+   "Automatisation (Ansible/AWX)",
+   "Playbooks centralisés, orchestration sur Kubernetes, déploiements reproductibles."
+  ],
+  [
+   "Supervision & SOC",
+   "Mise en place de solutions de supervision et de détection pour vos systèmes."
+  ],
+  [
+   "Réseaux & Wi-Fi",
+   "Installation de zones Wi-Fi et infrastructures réseau sécurisées (pfSense)."
+  ],
+  [
+   "Digitalisation & données",
+   "Vos processus métier transformés en application, avec des tableaux de bord utiles."
+  ],
+  [
+   "Accompagnement",
+   "Conseil et accompagnement, y compris des programmes courts comme un plan de 5 jours pour arrêter de fumer ou de boire, en lien avec un psychologue."
+  ]
+ ],
+ "principles": [
+  [
+   "Code propre",
+   "Un code lisible, cohérent et maintenable, pas seulement fonctionnel."
+  ],
+  [
+   "Prompt engineering",
+   "Je conçois des prompts précis et fiables pour tirer le meilleur des modèles d'IA (comme ELI, l'assistant de ce site)."
+  ],
+  [
+   "Sécurité par conception",
+   "Chaque application est pensée avec la sécurité en tête, dès la conception."
+  ]
+ ],
+ "socials": [
+  [
+   "LinkedIn",
+   "https://www.linkedin.com/in/elicha-agbodoh-282078277/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BSMg3Dp7RTluUAEp0itkRzA%3D%3D"
+  ],
+  [
+   "WhatsApp",
+   "https://wa.me/22897353520"
+  ],
+  [
+   "TikTok",
+   "https://tiktok.com/@elicha274?_r=1&_t=ZS-9A5QTL4nHxl"
+  ],
+  [
+   "GitHub",
+   "https://github.com/Elicha127"
+  ]
+ ]
+}

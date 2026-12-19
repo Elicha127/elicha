@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="Loup-Garou">
+  <defs>
+    <radialGradient id="sky" cx="68%" cy="30%" r="75%"><stop offset="0" stop-color="#2b2347"/><stop offset="1" stop-color="#0a0a14"/></radialGradient>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff7dc"/><stop offset="1" stop-color="#e9d9a6"/></radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".55"><circle cx="140" cy="110" r="2"/><circle cx="310" cy="70" r="1.6"/><circle cx="470" cy="150" r="2.2"/><circle cx="90" cy="300" r="1.6"/><circle cx="380" cy="260" r="1.8"/><circle cx="560" cy="60" r="1.6"/><circle cx="1090" cy="140" r="2"/><circle cx="960" cy="60" r="1.8"/><circle cx="1130" cy="330" r="1.6"/></g>
+  <circle cx="820" cy="250" r="150" fill="url(#moon)"/>
+  <g fill="#cdbb86" opacity=".45"><circle cx="775" cy="215" r="26"/><circle cx="860" cy="300" r="34"/><circle cx="800" cy="320" r="14"/></g>
+  <!-- loup : tête de face -->
+  <g transform="translate(330 470)">
+    <path d="M-170 -170 L-95 -80 L-60 -150 L-40 -90 Q0 -110 40 -90 L60 -150 L95 -80 L170 -170 L150 10 Q130 60 60 100 L25 150 Q0 170 -25 150 L-60 100 Q-130 60 -150 10 Z" fill="#05050b"/>
+    <path d="M-120 -10 Q-80 -40 -40 -5 Q-70 15 -120 -10 Z M120 -10 Q80 -40 40 -5 Q70 15 120 -10 Z" fill="#f5c04a"/>
+    <path d="M-20 100 L0 130 L20 100 Z" fill="#2a2a3a"/>
+  </g>
+  <path d="M0 620 C200 600 330 640 520 622 C760 600 920 650 1200 615 L1200 750 L0 750 Z" fill="#05050b"/>
+  <g fill="#05050b"><path d="M930 620 L930 505 L972 440 L1014 505 L1014 620 Z"/><path d="M1020 620 L1020 540 L1050 500 L1080 540 L1080 620 Z"/><path d="M1085 620 L1085 560 L1110 530 L1135 560 L1135 620 Z"/></g>
+  <g fill="#f5c04a" opacity=".85"><rect x="962" y="540" width="16" height="22" rx="2"/><rect x="1042" y="565" width="12" height="18" rx="2"/></g>
+  <text x="600" y="690" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="86" font-weight="700" fill="#f4ecd0" letter-spacing="2">Loup-Garou</text>
+</svg>

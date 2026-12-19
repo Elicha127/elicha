@@ -1,0 +1,90 @@
+[
+ {
+  "title": "Loup-Garou",
+  "cat": "Jeux",
+  "stack": "Web · multijoueur · temps réel",
+  "live": false,
+  "url": "",
+  "status": "Livré",
+  "image": "img/projects/loup-garou.svg",
+  "text": "Adaptation numérique du jeu Loup-Garou pour animer des soirées et des camps : chaque joueur reçoit son rôle en secret sur son téléphone, le jeu enchaîne les phases de nuit et de jour, et le village vote pour éliminer les suspects.",
+  "video": "video/loup-garou.mp4",
+  "poster": "video/loup-garou-poster.jpg"
+ },
+ {
+  "title": "Undercover biblique",
+  "cat": "Jeux",
+  "stack": "Web · multijoueur · temps réel",
+  "live": false,
+  "url": "",
+  "status": "Livré",
+  "image": "img/projects/undercover-biblique.svg",
+  "text": "Version biblique du jeu Undercover : chacun reçoit en secret un mot tiré de la Bible (personnage, lieu, objet), sauf l'infiltré qui en reçoit un proche. À coups d'indices et de votes, il faut démasquer l'intrus. Pensé pour les groupes de jeunes et les soirées d'église."
+ },
+ {
+  "title": "Concours biblique (SDA)",
+  "cat": "Backend",
+  "stack": "Node.js · Express · Socket.io · React · Tailwind · SQLite/PostgreSQL",
+  "live": true,
+  "url": "",
+  "status": "Livré / en usage",
+  "image": "img/projects/concours.jpg",
+  "text": "Application temps réel pour la finale d'un concours biblique de l'Église Adventiste : 5 interfaces dédiées (Admin/Pasteur, Maître du Jeu, Jury, Tablettes candidats, Écran Public). Double déploiement : mode Local avec SQLite pour un fonctionnement hors-ligne à l'église, et mode Cloud sur Render avec PostgreSQL. Design soigné, mode clair/sombre."
+ },
+ {
+  "title": "HRConnect — Coree Hyundai Togo",
+  "cat": "Mobile",
+  "stack": "Flask · JWT · ReportLab · React · React Native/Expo · SQLite/PostgreSQL",
+  "live": false,
+  "url": "",
+  "status": "Livré (client privé)",
+  "image": "img/projects/hrconnect.jpg",
+  "text": "Plateforme RH complète pour Coree Hyundai Togo, pour digitaliser des processus RH jusque-là sur papier : 20+ endpoints REST, authentification JWT avec rafraîchissement silencieux, génération de bulletins PDF, notifications push. Web (React) et mobile (React Native/Expo) avec rôles RH/Manager/Employé. Rôle : développeur full-stack, de la conception au déploiement."
+ },
+ {
+  "title": "Kondzimo — Orient Santé",
+  "cat": "Data",
+  "stack": "FastAPI · PostgreSQL/PostGIS · Docker · Alembic · OTP (Africa's Talking)",
+  "live": true,
+  "url": "",
+  "status": "En ligne",
+  "image": "img/projects/kondzimo.jpg",
+  "text": "Plateforme de référencement des structures de santé au Togo, conçue lors d'un hackathon Tech×Santé. API FastAPI avec géolocalisation PostGIS, authentification par OTP, déployée en conteneurs Docker avec PostgreSQL."
+ },
+ {
+  "title": "Infrastructure zero-trust",
+  "cat": "Infra & DevOps",
+  "stack": "pfSense · Ansible · Docker · Grafana",
+  "live": false,
+  "status": "Privé (client Germe-tech)",
+  "image": "img/projects/zerotrust.jpg",
+  "text": "Réseau segmenté avec supervision Prometheus, Grafana et Loki."
+ },
+ {
+  "title": "Plateforme AWX pour Ansible",
+  "cat": "Infra & DevOps",
+  "stack": "AWX · Ansible · Kubernetes · Docker",
+  "live": false,
+  "status": "Privé (client Germe-tech)",
+  "image": "img/projects/awx.jpg",
+  "text": "Mise en place d'AWX pour piloter l'automatisation Ansible du projet zero-trust, hébergé sur Kubernetes : playbooks centralisés, planification, traçabilité des exécutions et gestion des accès par équipe."
+ },
+ {
+  "title": "Active Directory & audit de sécurité",
+  "cat": "Infra & DevOps",
+  "stack": "Windows Server · sécurité",
+  "live": false,
+  "status": "Privé",
+  "image": "img/projects/ad.jpg",
+  "text": "Mise en place d'un annuaire et audit des risques associés."
+ },
+ {
+  "title": "Tontine Intelligente",
+  "cat": "Backend",
+  "stack": "Backend · mobile",
+  "live": false,
+  "status": "En développement",
+  "image": "img/projects/tontine.jpg",
+  "text": "Tontine numérique, non déployée."
+ }
+]

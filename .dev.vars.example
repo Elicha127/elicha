@@ -1,0 +1,8 @@
+# Copiez ce fichier en .dev.vars pour le développement local (jamais commité).
+# En production : npx wrangler secret put NOM
+GROQ_API_KEY=
+RESEND_API_KEY=
+IP_SALT=une-longue-chaine-aleatoire
+ADMIN_SLUG=un-chemin-long-et-aleatoire
+ADMIN_PASSWORD=un-mot-de-passe-long
+SESSION_SECRET=une-autre-longue-chaine-aleatoire
