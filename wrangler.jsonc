@@ -15,7 +15,7 @@
 
   // Base de données persistante (D1 / SQLite) : ne se réinitialise jamais.
   "d1_databases": [
-    { "binding": "DB", "database_name": "elicha-dev", "database_id": "COLLER-ICI-LID-DE-LA-BASE-D1" }
+    { "binding": "DB", "database_name": "elicha-dev", "database_id": "4489ecca-43ea-4633-8b9a-3971d956f586" }
   ],
 
   "vars": {
