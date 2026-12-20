@@ -150,13 +150,13 @@ async function handleChat(request, env, ctx) {
 // ── Contact (Resend) ─────────────────────────────────────────
 
 /** Envoie un e-mail via Resend et dit si ça a marché (jamais d'exception : le résultat est enregistré). */
-async function sendEmail(env, to, subject, text) {
+async function sendEmail(env, to, subject, text, replyTo) {
   if (!env.RESEND_API_KEY) return { ok: false, detail: 'clé RESEND_API_KEY absente' };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.CONTACT_FROM || 'onboarding@resend.dev', to, subject, text }),
+      body: JSON.stringify({ from: env.CONTACT_FROM || 'onboarding@resend.dev', to, subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
     if (res.ok) return { ok: true, detail: 'envoyé' };
     const body = (await res.text()).slice(0, 220);
@@ -195,11 +195,18 @@ async function handleContact(request, env, ctx) {
   // Les e-mails partent en arrière-plan ; leur résultat est noté sur le message (visible dans l'espace privé).
   ctx.waitUntil(
     (async () => {
+      // L'accusé de réception au visiteur n'est possible qu'avec un domaine vérifié chez Resend :
+      // avec l'adresse de test (onboarding@resend.dev), Resend le refuserait toujours.
+      const canAck = !/@resend\.dev/i.test(env.CONTACT_FROM || 'onboarding@resend.dev');
       const [notify, ack] = await Promise.all([
-        sendEmail(env, env.CONTACT_TO || 'elichaagbodoh@outlook.fr', `[elicha.dev] ${msg.ty} — ${msg.n}`, `${msg.m}\n\n${msg.n} <${msg.e}> · budget : ${msg.b || '—'}`),
-        sendEmail(env, msg.e, 'Message bien reçu — Elicha', 'Merci pour votre message, je vous réponds très vite.\n\nElicha'),
+        // « Répondre » dans la boîte mail écrit directement au visiteur
+        sendEmail(env, env.CONTACT_TO || 'elichaagbodoh@outlook.fr', `[elicha.dev] ${msg.ty} — ${msg.n}`, `${msg.m}\n\n${msg.n} <${msg.e}> · budget : ${msg.b || '—'}`, msg.e),
+        canAck
+          ? sendEmail(env, msg.e, 'Message bien reçu — Elicha', 'Merci pour votre message, je vous réponds très vite.\n\nElicha')
+          : Promise.resolve({ ok: null, detail: 'désactivé' }),
       ]);
-      const status = `Pour moi : ${notify.ok ? 'OK' : 'ÉCHEC (' + notify.detail + ')'} · Accusé visiteur : ${ack.ok ? 'OK' : 'ÉCHEC (' + ack.detail + ')'}`;
+      const ackText = ack.ok === null ? 'désactivé (pas de domaine vérifié chez Resend)' : ack.ok ? 'OK' : 'ÉCHEC (' + ack.detail + ')';
+      const status = `Pour moi : ${notify.ok ? 'OK' : 'ÉCHEC (' + notify.detail + ')'} · Accusé visiteur : ${ackText}`;
       if (messageId) await env.DB.prepare('UPDATE messages SET mail = ? WHERE id = ?').bind(status.slice(0, 500), messageId).run();
     })().catch(error => console.error('Suivi e-mail:', error))
   );
