@@ -20,7 +20,7 @@
 
   "vars": {
     "GROQ_MODEL": "openai/gpt-oss-120b",
-    "CONTACT_TO": "elichaagbodoh@outlook.fr",
+    "CONTACT_TO": "elichaagbodoh@gmail.com",
     "CONTACT_FROM": "onboarding@resend.dev",
     "CHAT_DAILY_MAX": "500"
   },

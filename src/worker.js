@@ -266,6 +266,26 @@ async function handleAdmin(request, env, url) {
     return json({ ...result, to }, 200, secure);
   }
 
+  // Contrôle de la configuration : quels secrets sont présents, et la clé Groq est-elle acceptée ?
+  if (request.method === 'POST' && route === '/api/check') {
+    if (!(await isAuthed())) return json({ error: 'unauthorized' }, 401, secure);
+    const lines = [
+      `IP_SALT : ${env.IP_SALT ? 'présent' : 'ABSENT (les visiteurs sont hachés avec un sel par défaut)'}`,
+      `RESEND_API_KEY : ${env.RESEND_API_KEY ? 'présent' : 'ABSENT (aucun e-mail ne partira)'} · expéditeur : ${env.CONTACT_FROM || 'onboarding@resend.dev'}`,
+    ];
+    if (!env.GROQ_API_KEY) {
+      lines.push('GROQ_API_KEY : ABSENT — ELI affichera « Assistant non configuré ». Voir la section Secrets du Worker (pas les variables de build).');
+    } else {
+      const ping = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: env.GROQ_MODEL || 'openai/gpt-oss-120b', messages: [{ role: 'user', content: 'ping' }], max_completion_tokens: 20, reasoning_effort: 'low' }),
+      }).catch(error => ({ ok: false, status: 0, text: async () => String(error) }));
+      lines.push(ping.ok ? 'GROQ_API_KEY : présent et accepté par Groq — ELI fonctionne' : `GROQ_API_KEY : présent mais refusé (${ping.status} ${(await ping.text()).slice(0, 160)})`);
+    }
+    return json({ lines }, 200, secure);
+  }
+
   // Données : uniquement avec une session valide
   if (request.method === 'GET' && route === '/api/data') {
     if (!(await isAuthed())) return json({ error: 'unauthorized' }, 401, secure);
