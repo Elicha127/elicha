@@ -24,6 +24,20 @@ function sectionTitle(iconName, text) {
   return `<div class="sec-title"><span class="ic">${icon(iconName, 24)}</span><h2>${text}</h2></div>`;
 }
 
+/** Fenêtre de code « developer » (décorative). */
+function codeCard(name, stack) {
+  return `
+    <div class="code-card" data-tilt="5" aria-hidden="true">
+      <div class="code-bar"><i></i><i></i><i></i><span>elicha.ts</span></div>
+<pre><code><span class="k">const</span> <span class="v">developer</span> = {
+  <span class="p">name</span>: <span class="s">'${name}'</span>,
+  <span class="p">role</span>: <span class="s">'Backend &amp; Infra'</span>,
+  <span class="p">stack</span>: [${stack.map(item => `<span class="s">'${item}'</span>`).join(', ')}],
+  <span class="p">base</span>: <span class="s">'Lomé, TG'</span>,
+};</code></pre>
+    </div>`;
+}
+
 function tag(label, isWarning = false) {
   return `<span class="tag ${isWarning ? 'w' : ''}">${label}</span>`;
 }
@@ -76,7 +90,6 @@ async function buildHome() {
   const [site, projects, certifications] = await Promise.all([fetchJson('site'), fetchJson('projects'), fetchJson('certifications')]);
 
   const mastered = site.skillCategories.flatMap(([, skills]) => skills).filter(([, level]) => isMastered(level)).map(([name]) => name);
-  const codeStack = ['Python', 'Docker', 'Linux'].filter(name => mastered.includes(name));
   const [badgeApi, badgeDevops, badgeSecurity] = t.hero.badges;
 
   const html = `
@@ -93,27 +106,21 @@ async function buildHome() {
         </div>
       </div>
       <div class="hero-stage">
+        <div class="levitate">
         <div class="slab">
           <span class="layer"></span><span class="layer"></span><span class="layer"></span><span class="layer"></span><span class="layer"></span>
           <span class="cast"></span>
           <div class="face">
             <img src="/${site.photo}" alt="${site.name}" fetchpriority="high" width="1100" height="1324">
             <span class="brk"><i></i><i></i><i></i><i></i></span>
+            <div class="cap"><b>${site.name} Agbodoh</b><span>6,13° N · 1,22° E — Lomé</span></div>
           </div>
           <span class="badge3d b1">${icon('server', 20)}${badgeApi}</span>
           <span class="badge3d b2">${icon('layers', 20)}${badgeDevops}</span>
           <span class="badge3d b3">${icon('shield', 20)}${badgeSecurity}</span>
           <span class="badge3d logo b4" title="Python">${brand('python', 22)}</span>
           <span class="badge3d logo b5" title="Linux">${brand('linux', 22)}</span>
-          <div class="code3d" aria-hidden="true">
-            <div class="code-bar"><i></i><i></i><i></i><span>elicha.ts</span></div>
-<pre><code><span class="k">const</span> <span class="v">developer</span> = {
-  <span class="p">name</span>: <span class="s">'${site.name}'</span>,
-  <span class="p">role</span>: <span class="s">'Backend &amp; Infra'</span>,
-  <span class="p">stack</span>: [${codeStack.map(name => `<span class="s">'${name}'</span>`).join(', ')}],
-  <span class="p">base</span>: <span class="s">'Lomé, TG'</span>,
-};</code></pre>
-          </div>
+        </div>
         </div>
       </div>
     </div>
@@ -148,8 +155,38 @@ async function buildHome() {
 
 async function buildParcours() {
   const site = await fetchJson('site');
-  const items = site.parcours.map(([title, text]) => `<div class="tl-item glass rib"><h3>${title}</h3><p>${text}</p></div>`).join('');
-  return { html: `${sectionTitle('route', t.parcours.title)}<div class="tl">${items}</div>`, mount() {} };
+  const items = site.parcours
+    .map(
+      ([title, text], i) => `
+      <div class="tl-item glass rib">
+        <button class="tl-toggle" type="button" aria-expanded="false" aria-controls="tl-${i}">
+          <h3>${title}</h3>
+          <span class="tl-chev">${icon('chevron-down', 18)}</span>
+        </button>
+        <div class="tl-body" id="tl-${i}"><div inert aria-hidden="true"><p>${text}</p></div></div>
+      </div>`
+    )
+    .join('');
+
+  function mount() {
+    const list = document.querySelector('#parcours .tl');
+    list.addEventListener('click', event => {
+      const button = event.target.closest('.tl-toggle');
+      if (!button) return;
+      const item = button.closest('.tl-item');
+      const open = !item.classList.contains('open');
+      item.classList.toggle('open', open);
+      button.setAttribute('aria-expanded', String(open));
+      const content = item.querySelector('.tl-body > div');
+      content.toggleAttribute('inert', !open);
+      content.setAttribute('aria-hidden', String(!open));
+      if (open) track('parcours_open', item.querySelector('h3').textContent);
+      // les étapes suivantes se décalent : on laisse la frise et le fond 3D recalculer leurs positions
+      setTimeout(() => dispatchEvent(new Event('resize')), 380);
+    });
+  }
+
+  return { html: `${sectionTitle('route', t.parcours.title)}<div class="tl">${items}</div>`, mount };
 }
 
 // ── Compétences ──────────────────────────────────────────
@@ -175,7 +212,10 @@ async function buildCompetences() {
 
   const html = `
     ${sectionTitle('cpu', t.competences.title)}
-    <p class="lead">${t.competences.sub}</p>
+    <div class="skills-head">
+      <p class="lead">${t.competences.sub}</p>
+      ${codeCard(site.name, ['Python', 'Docker', 'Linux'].filter(name => site.skillCategories.some(([, skills]) => skills.some(([skill, level]) => skill === name && isMastered(level)))))}
+    </div>
     <div class="skills">
       <div class="sphere" id="sphere" aria-hidden="true"></div>
       <div class="skill-cats">${categories}</div>
