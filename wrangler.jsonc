@@ -15,12 +15,12 @@
 
   // Base de données persistante (D1 / SQLite) : ne se réinitialise jamais.
   "d1_databases": [
-    { "binding": "DB", "database_name": "elicha-dev", "database_id": "COLLER-ICI-LID-DE-LA-BASE-D1" }
+    { "binding": "DB", "database_name": "elicha-dev", "database_id": "4489ecca-43ea-4633-8b9a-3971d956f586" }
   ],
 
   "vars": {
     "GROQ_MODEL": "openai/gpt-oss-120b",
-    "CONTACT_TO": "elichaagbodoh@outlook.fr",
+    "CONTACT_TO": "elichaagbodoh@gmail.com",
     "CONTACT_FROM": "onboarding@resend.dev",
     "CHAT_DAILY_MAX": "500"
   },
