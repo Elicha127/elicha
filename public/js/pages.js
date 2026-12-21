@@ -170,6 +170,14 @@ async function buildParcours() {
 
   function mount() {
     const list = document.querySelector('#parcours .tl');
+    const toggle = document.querySelector('#journey-toggle');
+    const setJourney = open => {
+      list.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('span').textContent = open ? t.parcours.hide : t.parcours.show;
+      dispatchEvent(new Event('resize'));
+    };
+    toggle.addEventListener('click', () => setJourney(list.hidden));
     list.addEventListener('click', event => {
       const button = event.target.closest('.tl-toggle');
       if (!button) return;
@@ -186,7 +194,16 @@ async function buildParcours() {
     });
   }
 
-  return { html: `${sectionTitle('route', t.parcours.title)}<div class="tl">${items}</div>`, mount };
+  const html = `
+    <div class="journey-head">
+      <div>
+        ${sectionTitle('route', t.parcours.title)}
+        <p class="lead">${t.parcours.sub}</p>
+      </div>
+      <button class="btn" id="journey-toggle" type="button" aria-expanded="false" aria-controls="journey-list"><span>${t.parcours.show}</span>${icon('chevron-down', 18)}</button>
+    </div>
+    <div class="tl" id="journey-list" hidden>${items}</div>`;
+  return { html, mount };
 }
 
 // ── Compétences ──────────────────────────────────────────
@@ -212,12 +229,12 @@ async function buildCompetences() {
 
   const html = `
     ${sectionTitle('cpu', t.competences.title)}
-    <div class="skills-head">
-      <p class="lead">${t.competences.sub}</p>
-      ${codeCard(site.name, ['Python', 'Docker', 'Linux'].filter(name => site.skillCategories.some(([, skills]) => skills.some(([skill, level]) => skill === name && isMastered(level)))))}
-    </div>
+    <p class="lead">${t.competences.sub}</p>
     <div class="skills">
-      <div class="sphere" id="sphere" aria-hidden="true"></div>
+      <div class="skills-side">
+      ${codeCard(site.name, ['Python', 'Docker', 'Linux'].filter(name => site.skillCategories.some(([, skills]) => skills.some(([skill, level]) => skill === name && isMastered(level)))))}
+        <div class="sphere" id="sphere" aria-hidden="true"></div>
+      </div>
       <div class="skill-cats">${categories}</div>
     </div>
     <div style="margin-top:2.2rem">${sectionTitle('code', t.competences.principlesTitle)}</div>
