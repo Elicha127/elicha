@@ -3,6 +3,7 @@ import { initCoverflow } from './coverflow.js';
 import { initSkillSphere } from './skillsphere.js';
 import { initTilt, initDepthTimeline } from './tilt.js';
 import { track } from './tracking.js';
+import { icon, brand } from './icons.js';
 import { getLang } from './lang.js';
 import { STRINGS } from './i18n.js';
 
@@ -16,6 +17,11 @@ export const getLiveDots = () => liveDots;
 
 async function fetchJson(name) {
   return (await fetch(`/content/${lang}/${name}.json`)).json();
+}
+
+/** Titre de section : une pastille à icône, puis le titre. */
+function sectionTitle(iconName, text) {
+  return `<div class="sec-title"><span class="ic">${icon(iconName, 24)}</span><h2>${text}</h2></div>`;
 }
 
 function tag(label, isWarning = false) {
@@ -70,7 +76,8 @@ async function buildHome() {
   const [site, projects, certifications] = await Promise.all([fetchJson('site'), fetchJson('projects'), fetchJson('certifications')]);
 
   const mastered = site.skillCategories.flatMap(([, skills]) => skills).filter(([, level]) => isMastered(level)).map(([name]) => name);
-  const chips = [...HERO_CHIPS.filter(c => mastered.includes(c)), ...mastered].filter((c, i, all) => all.indexOf(c) === i).slice(0, 4);
+  const codeStack = ['Python', 'Docker', 'Linux'].filter(name => mastered.includes(name));
+  const [badgeApi, badgeDevops, badgeSecurity] = t.hero.badges;
 
   const html = `
     <div class="hero">
@@ -89,16 +96,32 @@ async function buildHome() {
         <div class="slab">
           <span class="layer"></span><span class="layer"></span><span class="layer"></span><span class="layer"></span><span class="layer"></span>
           <span class="cast"></span>
-          <div class="face"><img src="/${site.photo}" alt="${site.name}" fetchpriority="high" width="1100" height="1324"></div>
-          ${chips.map((c, i) => `<span class="chip3d c${i + 1}">${c}</span>`).join('')}
+          <div class="face">
+            <img src="/${site.photo}" alt="${site.name}" fetchpriority="high" width="1100" height="1324">
+            <span class="brk"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <span class="badge3d b1">${icon('server', 20)}${badgeApi}</span>
+          <span class="badge3d b2">${icon('layers', 20)}${badgeDevops}</span>
+          <span class="badge3d b3">${icon('shield', 20)}${badgeSecurity}</span>
+          <span class="badge3d logo b4" title="Python">${brand('python', 22)}</span>
+          <span class="badge3d logo b5" title="Linux">${brand('linux', 22)}</span>
+          <div class="code3d" aria-hidden="true">
+            <div class="code-bar"><i></i><i></i><i></i><span>elicha.ts</span></div>
+<pre><code><span class="k">const</span> <span class="v">developer</span> = {
+  <span class="p">name</span>: <span class="s">'${site.name}'</span>,
+  <span class="p">role</span>: <span class="s">'Backend &amp; Infra'</span>,
+  <span class="p">stack</span>: [${codeStack.map(name => `<span class="s">'${name}'</span>`).join(', ')}],
+  <span class="p">base</span>: <span class="s">'Lomé, TG'</span>,
+};</code></pre>
+          </div>
         </div>
       </div>
     </div>
     <dl class="ledger">
-      <div><dt>${projects.length}+</dt><dd>${t.stats.projects}</dd></div>
-      <div><dt>${projects.filter(p => p.cat === 'Infra & DevOps').length}</dt><dd>${t.stats.infra}</dd></div>
-      <div><dt>${certifications.length}</dt><dd>${t.stats.certs}</dd></div>
-      <div><dt>TG</dt><dd>${t.stats.based}</dd></div>
+      <div class="glass"><span class="ic">${icon('folder-kanban', 22)}</span><dt>${projects.length}+</dt><dd>${t.stats.projects}</dd></div>
+      <div class="glass"><span class="ic">${icon('server', 22)}</span><dt>${projects.filter(p => p.cat === 'Infra & DevOps').length}</dt><dd>${t.stats.infra}</dd></div>
+      <div class="glass"><span class="ic">${icon('award', 22)}</span><dt>${certifications.length}</dt><dd>${t.stats.certs}</dd></div>
+      <div class="glass"><span class="ic">${icon('map-pin', 22)}</span><dt>${t.stats.city}</dt><dd>${t.stats.remote}</dd></div>
     </dl>`;
 
   function mount() {
@@ -126,7 +149,7 @@ async function buildHome() {
 async function buildParcours() {
   const site = await fetchJson('site');
   const items = site.parcours.map(([title, text]) => `<div class="tl-item glass rib"><h3>${title}</h3><p>${text}</p></div>`).join('');
-  return { html: `<h2>${t.parcours.title}</h2><div class="tl">${items}</div>`, mount() {} };
+  return { html: `${sectionTitle('route', t.parcours.title)}<div class="tl">${items}</div>`, mount() {} };
 }
 
 // ── Compétences ──────────────────────────────────────────
@@ -147,16 +170,17 @@ async function buildCompetences() {
     })
     .join('');
 
-  const principles = (site.principles || []).map(([title, description]) => `<div><h3>${title}</h3><p>${description}</p></div>`).join('');
+  const PRINCIPLE_ICONS = ['code', 'bot', 'shield-check'];
+  const principles = (site.principles || []).map(([title, description], i) => `<div class="glass rib"><span class="ic">${icon(PRINCIPLE_ICONS[i] || 'code', 22)}</span><h3>${title}</h3><p>${description}</p></div>`).join('');
 
   const html = `
-    <h2>${t.competences.title}</h2>
+    ${sectionTitle('cpu', t.competences.title)}
     <p class="lead">${t.competences.sub}</p>
     <div class="skills">
       <div class="sphere" id="sphere" aria-hidden="true"></div>
       <div class="skill-cats">${categories}</div>
     </div>
-    <h2 style="margin-top:1.6em">${t.competences.principlesTitle}</h2>
+    <div style="margin-top:2.2rem">${sectionTitle('code', t.competences.principlesTitle)}</div>
     <div class="principles">${principles}</div>`;
 
   function mount() {
@@ -169,9 +193,10 @@ async function buildCompetences() {
 
 async function buildServices() {
   const site = await fetchJson('site');
-  const rows = site.services.map(([title, description]) => `<div><h3>${title}</h3><p>${description}</p></div>`).join('');
+  const SERVICE_ICONS = ['smartphone', 'layers', 'git-branch', 'chart-column', 'wifi', 'database', 'heart-handshake'];
+  const rows = site.services.map(([title, description], i) => `<div><div class="svc-head"><span class="ic">${icon(SERVICE_ICONS[i] || 'briefcase', 22)}</span><h3>${title}</h3></div><p>${description}</p></div>`).join('');
   const html = `
-    <h2>${t.services.title}</h2>
+    ${sectionTitle('briefcase', t.services.title)}
     <div class="svc">${rows}</div>
     <p class="note">${t.services.note}</p>
     <div class="row"><a class="btn p" href="#contact">${t.services.cta}</a></div>`;
@@ -183,12 +208,15 @@ async function buildServices() {
 async function buildCertifications() {
   const certifications = await fetchJson('certifications');
 
+  const certIcon = title =>
+    /ccna/i.test(title) ? 'network' : /s[ée]curit|security/i.test(title) ? 'shield-check' : /python|data|donn/i.test(title) ? 'chart-column' : /machine|apprentissage/i.test(title) ? 'cpu' : /ef set/i.test(title) ? 'languages' : 'award';
+
   const cards = certifications
     .map(cert => {
-      const linkButton = cert.url
-        ? `<a class="btn" href="${cert.url}" target="_blank" rel="noopener" data-cert="${cert.title}">${t.realisations.viewOnline}</a>`
-        : `<button class="btn off" type="button">${t.certifications.addLink}</button>`;
-      return `<div class="cert glass rib" data-tilt="9"><div><h3>${cert.title}</h3><p style="margin:.5rem 0 0">${cert.issuer}</p></div><div class="row">${linkButton}</div></div>`;
+      const link = cert.url
+        ? `<a class="cert-link" href="${cert.url}" target="_blank" rel="noopener" data-cert="${cert.title}">${t.realisations.viewOnline} ${icon('external-link', 16)}</a>`
+        : `<span class="cert-link off">${t.certifications.addLink}</span>`;
+      return `<div class="cert glass rib" data-tilt="9"><span class="ic">${icon(certIcon(cert.title), 24)}</span><div><h3>${cert.title}</h3><p style="margin:.4rem 0 0">${cert.issuer}</p></div>${link}</div>`;
     })
     .join('');
 
@@ -199,15 +227,17 @@ async function buildCertifications() {
     };
   }
 
-  return { html: `<h2>${t.certifications.title}</h2><div class="certs">${cards}</div>`, mount };
+  return { html: `${sectionTitle('award', t.certifications.title)}<div class="certs">${cards}</div>`, mount };
 }
 
 // ── Réalisations : carrousel 3D ──────────────────────────
 
 function projectMedia(project) {
-  return project.video
-    ? `<video class="ph vid" controls preload="none" playsinline poster="/${project.poster || project.image}" data-title="${project.title}"><source src="/${project.video}" type="video/mp4"></video>`
-    : `<img class="ph" src="/${project.image}" alt="${project.title}" data-title="${project.title}" onerror="this.removeAttribute('src')">`;
+  if (project.video) {
+    const video = `<video class="ph vid" controls preload="none" playsinline poster="/${project.poster || project.image}" data-title="${project.title}"><source src="/${project.video}" type="video/mp4"></video>`;
+    return project.device === 'phone' ? `<div class="phone"><span class="island"></span>${video}</div>` : video;
+  }
+  return `<img class="ph" src="/${project.image}" alt="${project.title}" data-title="${project.title}" onerror="this.removeAttribute('src')">`;
 }
 
 function projectDetail(project) {
@@ -216,10 +246,11 @@ function projectDetail(project) {
     : !project.live
     ? tag(t.realisations.noDemo, true)
     : '';
+  const appTag = project.device === 'phone' ? `<span class="tag">${icon('smartphone', 14)} ${t.realisations.app}</span>` : '';
   return `
-    <div class="media">${projectMedia(project)}</div>
+    <div class="media ${project.device === 'phone' ? 'has-phone' : ''}">${projectMedia(project)}</div>
     <div>
-      <div class="row" style="margin-top:0">${tag(project.cat)} ${tag(project.status, !project.live)}</div>
+      <div class="row" style="margin-top:0">${tag(project.cat)} ${appTag} ${tag(project.status, !project.live)}</div>
       <h3>${project.title}</h3>
       <p>${project.text}</p>
       <p class="stack">${project.stack}</p>
@@ -239,14 +270,18 @@ async function buildRealisations() {
     .map(
       (p, i) => `
       <button class="cf-card" type="button" data-i="${i}" data-cat="${p.cat}" aria-label="${p.title}">
-        <div class="cover"><img src="/${p.poster || p.image}" alt="" loading="lazy" draggable="false" onerror="this.remove()"></div>
+        ${
+          p.device === 'phone'
+            ? `<div class="cover phonecover" style="--bg:url('/${p.image}')"><div class="phone mini"><span class="island"></span><img src="/${p.poster || p.image}" alt="" loading="lazy" draggable="false"></div></div>`
+            : `<div class="cover"><img src="/${p.poster || p.image}" alt="" loading="lazy" draggable="false" onerror="this.remove()"></div>`
+        }
         <div class="meta"><h3>${p.title}</h3><small>${p.stack}</small></div>
       </button>`
     )
     .join('');
 
   const html = `
-    <h2>${t.realisations.title}</h2>
+    ${sectionTitle('layout-grid', t.realisations.title)}
     <p class="lead">${t.realisations.hint}</p>
     <div class="filters">${filterButtons}</div>
     <div class="cf">
@@ -332,11 +367,11 @@ async function buildContact() {
   const site = await fetchJson('site');
   const options = t.contact.types.map(label => `<option>${label}</option>`).join('');
   const socials = (site.socials || [])
-    .map(([label, url]) => `<a class="btn social" href="${url}" target="_blank" rel="noopener">${socialIcon(label)} ${label}</a>`)
+    .map(([label, url]) => `<a class="soc" href="${url}" target="_blank" rel="noopener" aria-label="${label}" title="${label}">${socialIcon(label)}</a>`)
     .join('');
 
   const html = `
-    <h2>${t.contact.title}</h2>
+    ${sectionTitle('mail', t.contact.title)}
     <div class="contact">
       <div>
         <p class="mail">elichaagbodoh@outlook.fr</p>
@@ -388,6 +423,8 @@ const SECTION_BUILDERS = [
   ['contact', buildContact],
 ];
 
+const BANDS = ['parcours', 'competences', 'services']; // sections sur fond teinté, une sur deux
+
 export async function renderCurrentPage() {
   const [built, site] = await Promise.all([
     Promise.all(SECTION_BUILDERS.map(([, build]) => build())),
@@ -395,7 +432,7 @@ export async function renderCurrentPage() {
   ]);
 
   const sections = SECTION_BUILDERS
-    .map(([id], i) => `<section id="${id}" class="page-section">${id === 'home' ? built[i].html : `<div class="wrap">${built[i].html}</div>`}</section>`)
+    .map(([id], i) => `<section id="${id}" class="page-section${BANDS.includes(id) ? ' band' : ''}">${id === 'home' ? built[i].html : `<div class="wrap">${built[i].html}</div>`}</section>`)
     .join('');
 
   const footerSocials = (site.socials || [])

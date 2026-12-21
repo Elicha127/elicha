@@ -2,14 +2,15 @@
  {
   "title": "Loup-Garou",
   "cat": "Jeux",
-  "stack": "Web · multijoueur · temps réel",
+  "stack": "Expo · React Native · TypeScript · Supabase · LiveKit · PWA",
   "live": false,
   "url": "",
-  "status": "Livré",
+  "status": "En développement (MVP)",
   "image": "img/projects/loup-garou.svg",
-  "text": "Adaptation numérique du jeu Loup-Garou pour animer des soirées et des camps : chaque joueur reçoit son rôle en secret sur son téléphone, le jeu enchaîne les phases de nuit et de jour, et le village vote pour éliminer les suspects.",
+  "text": "Application mobile et PWA du jeu de déduction sociale Loup-Garou, conçue pour jouer partout : hors ligne avec des codes QR, dans la même pièce ou à distance. De 4 à 40 joueurs, répartition des rôles personnalisable, rôle révélé en secret sur chaque téléphone, phase de nuit guidée (Voyant, Sorcière…) et vote du village public, anonyme ou secret.",
   "video": "video/loup-garou.mp4",
-  "poster": "video/loup-garou-poster.jpg"
+  "poster": "video/loup-garou-poster.jpg",
+  "device": "phone"
  },
  {
   "title": "Undercover biblique",
@@ -19,7 +20,10 @@
   "url": "",
   "status": "Livré",
   "image": "img/projects/undercover-biblique.svg",
-  "text": "Version biblique du jeu Undercover : chacun reçoit en secret un mot tiré de la Bible (personnage, lieu, objet), sauf l'infiltré qui en reçoit un proche. À coups d'indices et de votes, il faut démasquer l'intrus. Pensé pour les groupes de jeunes et les soirées d'église."
+  "text": "Le jeu de déduction des personnages de la Bible : une version biblique du célèbre Undercover où, à coups d'indices et de votes, le groupe doit démasquer l'infiltré. Pensé pour les groupes de jeunes et les soirées d'église.",
+  "device": "phone",
+  "video": "video/undercover-biblique.mp4",
+  "poster": "video/undercover-biblique-poster.jpg"
  },
  {
   "title": "Concours biblique (SDA)",

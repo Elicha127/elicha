@@ -2,14 +2,15 @@
  {
   "title": "Werewolf (Loup-Garou)",
   "cat": "Games",
-  "stack": "Web · multiplayer · real-time",
+  "stack": "Expo · React Native · TypeScript · Supabase · LiveKit · PWA",
   "live": false,
   "url": "",
-  "status": "Delivered",
+  "status": "In development (MVP)",
   "image": "img/projects/loup-garou.svg",
-  "text": "Digital take on the Werewolf party game, built for evenings and camps: each player gets a secret role on their phone, the game runs the night and day phases, and the village votes to eliminate suspects.",
+  "text": "Mobile app and PWA of the Werewolf social-deduction game, built to play anywhere: offline with QR codes, in the same room or remotely. 4 to 40 players, customisable role distribution, role revealed secretly on each phone, guided night phase (Seer, Witch…) and a village vote that can be public, anonymous or secret.",
   "video": "video/loup-garou.mp4",
-  "poster": "video/loup-garou-poster.jpg"
+  "poster": "video/loup-garou-poster.jpg",
+  "device": "phone"
  },
  {
   "title": "Biblical Undercover",
@@ -19,7 +20,10 @@
   "url": "",
   "status": "Delivered",
   "image": "img/projects/undercover-biblique.svg",
-  "text": "Bible-themed version of the Undercover word game: everyone secretly receives a word from Scripture (a person, place or object), except the undercover player who gets a close one. Through clues and votes, the group must unmask the impostor. Made for youth groups and church evenings."
+  "text": "The deduction game about the characters of the Bible: a biblical take on the famous Undercover where, through clues and votes, the group must unmask the impostor. Made for youth groups and church evenings.",
+  "device": "phone",
+  "video": "video/undercover-biblique.mp4",
+  "poster": "video/undercover-biblique-poster.jpg"
  },
  {
   "title": "Bible Quiz Competition (SDA)",
