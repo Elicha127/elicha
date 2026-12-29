@@ -77,7 +77,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, v TEXT NOT NULL, type TEXT NOT NULL,
     path TEXT, ref TEXT, lang TEXT, w INTEGER, meta TEXT, dev TEXT,
-    country TEXT, cc TEXT, city TEXT, lat REAL, lon REAL)`,
+    country TEXT, cc TEXT, city TEXT, lat REAL, lon REAL, d TEXT, net TEXT, src TEXT)`,
   'CREATE INDEX IF NOT EXISTS events_t ON events (t)',
   `CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, n TEXT, e TEXT, ty TEXT, b TEXT, m TEXT, mail TEXT)`,
@@ -91,6 +91,12 @@ export function ensureSchema(db) {
     .batch(SCHEMA.map(sql => db.prepare(sql)))
     // base créée avant l'ajout de la colonne « mail » : on l'ajoute (l'erreur « existe déjà » est ignorée)
     .then(() => db.prepare('ALTER TABLE messages ADD COLUMN mail TEXT').run().catch(() => {}))
+    // suivi par appareil : mêmes ajouts pour la table des visites, sans toucher à l'historique
+    .then(async () => {
+      for (const column of ['d', 'net', 'src']) {
+        await db.prepare(`ALTER TABLE events ADD COLUMN ${column} TEXT`).run().catch(() => {});
+      }
+    })
     .catch(error => {
     schemaReady = null; // on réessaiera à la prochaine requête
     throw error;

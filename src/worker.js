@@ -29,6 +29,23 @@ function detectDevice(ua) {
   return `${kind} · ${browser}`;
 }
 
+// Identifiant anonyme et aléatoire par navigateur (cookie propre au site, renouvelé à chaque visite, 13 mois).
+const VID = '__Host-vid';
+function device(request) {
+  const found = readCookie(request, VID);
+  const id = /^[a-f0-9]{32}$/.test(found) ? found : crypto.randomUUID().replaceAll('-', '');
+  return { id, cookie: `${VID}=${id}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=34190000` };
+}
+
+/** Étiquette « ?src=… » du lien ouvert, lue dans l'adresse de la page qui envoie l'événement. */
+function sourceTag(request) {
+  try {
+    return (new URL(request.headers.get('Referer')).searchParams.get('src') || '').slice(0, 40);
+  } catch {
+    return '';
+  }
+}
+
 async function recordEvent(request, env, type, extra = {}) {
   const ua = request.headers.get('User-Agent') || '';
   if (BOT.test(ua)) return;
@@ -38,14 +55,15 @@ async function recordEvent(request, env, type, extra = {}) {
   const num = v => (v == null || v === '' ? null : Number(v));
 
   await env.DB.prepare(
-    `INSERT INTO events (t, v, type, path, ref, lang, w, meta, dev, country, cc, city, lat, lon)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO events (t, v, type, path, ref, lang, w, meta, dev, country, cc, city, lat, lon, d, net, src)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       Date.now(), await visitorId(ip, env.IP_SALT), type,
       extra.path || '', extra.ref || '', extra.lang || '', extra.w || 0, extra.meta || '',
       detectDevice(ua), cf.country ? new Intl.DisplayNames(['fr'], { type: 'region' }).of(cf.country) : null, cf.country || null,
-      cf.city || null, num(cf.latitude), num(cf.longitude)
+      cf.city || null, num(cf.latitude), num(cf.longitude),
+      extra.d ?? readCookie(request, VID), String(cf.asOrganization || '').slice(0, 80), sourceTag(request)
     )
     .run();
 }
@@ -58,14 +76,16 @@ async function handleTrack(request, env, ctx) {
   if (await isRateLimited(env.DB, 'track:' + ip, 120, 60_000)) return new Response(null, { status: 429 });
 
   const body = await request.json().catch(() => ({}));
+  const { id, cookie } = device(request);
   track(ctx, request, env, String(body.type || 'pageview').slice(0, 30), {
     path: String(body.path || '').slice(0, 80),
     ref: String(body.ref || '').slice(0, 120),
     lang: String(body.lang || '').slice(0, 10),
     w: Number(body.w) || 0,
     meta: String(body.meta || '').slice(0, 80),
+    d: id,
   });
-  return new Response(null, { status: 204 });
+  return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie } });
 }
 
 async function handleLive(env) {
@@ -82,7 +102,8 @@ async function handleLive(env) {
 
 async function handleCv(request, env, ctx, url) {
   const lang = url.searchParams.get('lang') === 'fr' ? 'fr' : 'en';
-  track(ctx, request, env, 'cv_download', { meta: lang });
+  const { id, cookie } = device(request);
+  track(ctx, request, env, 'cv_download', { meta: lang, d: id });
 
   let res = await env.ASSETS.fetch(new URL(`/cv-${lang}.pdf`, url));
   if (!res.ok) res = await env.ASSETS.fetch(new URL(`/cv-${lang === 'fr' ? 'en' : 'fr'}.pdf`, url));
@@ -90,6 +111,8 @@ async function handleCv(request, env, ctx, url) {
 
   const headers = new Headers(res.headers);
   headers.set('Content-Disposition', `attachment; filename="CV-Elicha-${lang}.pdf"`);
+  headers.set('Set-Cookie', cookie);
+  headers.set('Cache-Control', 'private, no-store');
   return new Response(res.body, { status: 200, headers });
 }
 
@@ -297,7 +320,7 @@ async function handleAdmin(request, env, url) {
   if (request.method === 'GET' && route === '/api/data') {
     if (!(await isAuthed())) return json({ error: 'unauthorized' }, 401, secure);
     const [events, messages] = await env.DB.batch([
-      env.DB.prepare('SELECT * FROM events ORDER BY id DESC LIMIT 2000'),
+      env.DB.prepare('SELECT * FROM events ORDER BY id DESC LIMIT 10000'),
       env.DB.prepare('SELECT * FROM messages ORDER BY id DESC LIMIT 200'),
     ]);
     return json({ events: events.results.reverse(), messages: messages.results.reverse() }, 200, secure);

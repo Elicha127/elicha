@@ -33,7 +33,7 @@ export const STRINGS = {
     eli: { greet: "Hi, I'm ELI, Elicha's assistant. What would you like to know?", q1: 'What can you do?', q2: 'Tell me about your projects', q3: 'How can I reach you?', placeholder: 'Ask a question…' },
     palette: { goto: 'Go to: ', theme: 'Toggle theme', chat: 'Open ELI chat', cv: 'Download CV', lang: 'Passer en français' },
     privacyTitle: 'Your privacy',
-    privacy: 'This site measures its audience without cookies; IP addresses are hashed.',
+    privacy: 'welcome to my website!',
   },
   fr: {
     nav: { home: 'Accueil', parcours: 'Parcours', realisations: 'Réalisations', competences: 'Compétences', certifications: 'Certifications', services: 'Services', contact: 'Contact' },
@@ -62,6 +62,6 @@ export const STRINGS = {
     eli: { greet: "Bonjour, je suis ELI, l'assistant d'Elicha. Que voulez-vous savoir ?", q1: 'Que sais-tu faire ?', q2: 'Parle-moi de tes projets', q3: 'Comment te contacter ?', placeholder: 'Posez une question…' },
     palette: { goto: 'Aller à : ', theme: 'Changer de thème', chat: 'Ouvrir le chat ELI', cv: 'Télécharger le CV', lang: 'Switch to English' },
     privacyTitle: 'Votre vie privée',
-    privacy: 'Ce site mesure son audience sans cookie ; les adresses IP sont hachées.',
+    privacy: 'Bienvenue sur mon site !',
   },
 };

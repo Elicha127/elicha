@@ -39,6 +39,59 @@ const hostOf = u => { try { return new URL(u).hostname; } catch { return ''; } }
 const rows = list => list.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('') || '<tr><td>—</td></tr>';
 const box = (title, body) => `<div class="card"><h3>${title}</h3><table>${body}</table></div>`;
 
+// ── Une ligne par appareil et navigateur ─────────────────────
+// Les anciennes visites n'ont pas d'identifiant : elles sont regroupées par adresse hachée + appareil.
+const keyOf = e => e.d || `${e.v}|${e.dev}`;
+const HOSTING = /microsoft|google|amazon|facebook|digitalocean|ovh|hetzner|oracle|alibaba|tencent|linode|akamai|cloudflare|fastly|zscaler|proofpoint/i;
+const LABELS = { project_open: 'projet', parcours_open: 'parcours', cv_download: 'CV', chat_question: 'question', contact_sent: 'message envoyé' };
+const uniq = list => [...new Set(list.filter(Boolean))];
+
+/** Une « visite » = des actions séparées de moins de 30 minutes. */
+const visitsOf = list => list.reduce((n, e, i) => n + (i === 0 || e.t - list[i - 1].t > 18e5 ? 1 : 0), 0);
+
+function visitorTable(E) {
+  const groups = new Map();
+  E.forEach(e => {
+    const k = keyOf(e);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  });
+
+  const lines = [...groups.values()].sort((a, b) => b.at(-1).t - a.at(-1).t).map(list => {
+    const last = list.at(-1);
+    const days = new Map();
+    list.forEach(e => {
+      const day = new Date(e.t).toLocaleDateString('fr-FR');
+      if (!days.has(day)) days.set(day, []);
+      days.get(day).push(e);
+    });
+    const hosted = list.some(e => HOSTING.test(e.net || ''));
+    const onlyViews = list.every(e => e.type === 'pageview');
+    const tag = hosted ? (onlyViews ? ' · robot probable' : ' · VPN ou relais probable') : '';
+    const detail = [...days].reverse().map(([day, evs]) => {
+      const actions = {};
+      evs.filter(e => e.type !== 'pageview').forEach(e => {
+        const name = `${LABELS[e.type] || e.type}${e.meta ? ' : ' + e.meta : ''}`;
+        actions[name] = (actions[name] || 0) + 1;
+      });
+      const text = Object.entries(actions).map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(', ');
+      return `<tr><td>${day}</td><td>${visitsOf(evs)}</td><td>${esc(text || 'pages consultées')}</td></tr>`;
+    }).join('');
+    const places = uniq(list.map(e => `${e.city || ''} ${e.country || ''}`.trim())).join(', ');
+    const sources = uniq(list.map(e => e.src || hostOf(e.ref))).join(', ');
+    const summary = [
+      new Date(last.t).toLocaleString('fr-FR'), places || 'lieu inconnu', last.dev,
+      `${visitsOf(list)} visite(s) sur ${days.size} jour(s)`, sources,
+    ].filter(Boolean).join(' · ');
+
+    return `<details class="card" style="margin-bottom:8px"><summary style="cursor:pointer">${esc(summary + tag)}</summary>
+      <p><small>Réseau : ${esc(uniq(list.map(e => e.net)).join(', ') || 'non enregistré')}</small></p>
+      <div style="overflow-x:auto"><table><tr><th>Jour</th><th>Visites</th><th>Ce qui a été consulté</th></tr>${detail}</table></div></details>`;
+  });
+
+  return lines.join('') || '<p>Aucune visite.</p>';
+}
+
 function render({ events: E, messages: M }) {
   const live = new Set(E.filter(e => Date.now() - e.t < 3e5).map(e => e.v)).size;
   const pageviews = E.filter(e => e.type === 'pageview').length;
@@ -49,7 +102,7 @@ function render({ events: E, messages: M }) {
     <p id="tr" style="max-width:none;white-space:pre-line"></p>
     <div class="grid">
       <div class="card"><h3>En direct</h3><h1>${live}</h1></div>
-      <div class="card"><h3>Visiteurs uniques</h3><h1>${new Set(E.map(e => e.v)).size}</h1></div>
+      <div class="card"><h3>Visiteurs uniques</h3><h1>${new Set(E.map(keyOf)).size}</h1></div>
       <div class="card"><h3>Vues</h3><h1>${pageviews}</h1></div>
       <div class="card"><h3>Messages</h3><h1>${M.length}</h1></div>
     </div><br>
@@ -65,9 +118,9 @@ function render({ events: E, messages: M }) {
     </div>
     <h3>Derniers messages</h3>
     <div class="grid">${[...M].reverse().map(m => `<div class="card"><b>${esc(m.n)}</b> · ${esc(m.e)}<br>${esc(m.ty)} · ${new Date(m.t).toLocaleString()}<p>${esc(m.m)}</p><small>E-mail : ${esc(m.mail || 'en cours ou non suivi')}</small></div>`).join('') || '<p>Aucun message.</p>'}</div>
-    <h3>Derniers visiteurs</h3>
-    <div style="overflow-x:auto"><table><tr><th>Date</th><th>Lieu</th><th>Appareil</th><th>Page</th><th>Source</th></tr>
-    ${E.slice(-40).reverse().map(e => `<tr><td>${new Date(e.t).toLocaleString()}</td><td>${esc(e.city)} ${esc(e.country)}</td><td>${esc(e.dev)}</td><td>${esc(e.path)} ${esc(e.type)}</td><td>${esc(e.ref)}</td></tr>`).join('')}</table></div>`;
+    <h3>Visiteurs</h3>
+    <p><small>Cliquez sur une ligne pour voir le détail par jour.</small></p>
+    ${visitorTable(E)}`;
 
   document.getElementById('tc').onclick = async () => {
     const out = document.getElementById('tr');
